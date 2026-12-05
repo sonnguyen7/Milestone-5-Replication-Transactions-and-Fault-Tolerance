@@ -1,0 +1,4 @@
+[2026-12-05 00:01:18.300] [driver-D4] PID 40584; registering with matching service at localhost:9000
+[2026-12-05 00:01:20.544] [driver-D4] registered, assignment port 9104, peer port 9304
+[2026-12-05 00:41:37.820] [driver-D4] PID 22804; registering with matching service at localhost:9000
+[2026-12-05 00:41:39.919] [driver-D4] registered, assignment port 9104, peer port 9304

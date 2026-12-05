@@ -1,0 +1,14 @@
+[2026-12-05 00:01:05.154] [driver-D1-peer] START D1 peer=127.0.0.1:9301
+[2026-12-05 00:01:05.771] [driver-D1-peer] COORDINATOR leader=D1 epoch=1
+[2026-12-05 00:01:09.344] [driver-D1-peer] JOIN D2 neighbors=['D2']
+[2026-12-05 00:01:09.350] [driver-D1-peer] ANNOUNCE D2 neighbors=['D2']
+[2026-12-05 00:01:13.788] [driver-D1-peer] JOIN D3 neighbors=['D3', 'D2']
+[2026-12-05 00:01:13.820] [driver-D1-peer] ANNOUNCE D3 neighbors=['D3', 'D2']
+[2026-12-05 00:01:18.405] [driver-D1-peer] JOIN D4 neighbors=['D4', 'D2']
+[2026-12-05 00:01:18.444] [driver-D1-peer] ANNOUNCE D4 neighbors=['D4', 'D2']
+[2026-12-05 00:02:24.713] [driver-D1-peer] LOOKUP 763dffccd5fc424bb3ab5f16006a2e21 kind=scan target=None path=D1
+[2026-12-05 00:02:24.714] [driver-D1-peer] FORWARD 763dffccd5fc424bb3ab5f16006a2e21 D1->D2
+[2026-12-05 00:35:29.831] [driver-D1-peer] LEAVE D4 neighbors=['D3', 'D2']
+[2026-12-05 00:41:37.840] [driver-D1-peer] JOIN D4 neighbors=['D4', 'D2']
+[2026-12-05 00:41:37.843] [driver-D1-peer] ANNOUNCE D4 neighbors=['D4', 'D2']
+[2026-12-05 00:50:05.730] [driver-D1-peer] LEAVE D1

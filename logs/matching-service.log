@@ -1,0 +1,14 @@
+[2026-12-04 23:58:25.153] [matching-service] Starting Matching Service on port 9000...
+[2026-12-04 23:58:25.154] [matching-service] Web UI available at: http://localhost:9000/
+[2026-12-05 00:01:09.293] [matching-service] driver registered: D1 at (33.7455, -117.8677)
+[2026-12-05 00:01:11.402] [matching-service] driver registered: D2 at (33.6503, -117.7438)
+[2026-12-05 00:01:15.919] [matching-service] driver registered: D3 at (33.809, -117.919)
+[2026-12-05 00:01:20.543] [matching-service] driver registered: D4 at (33.7739, -117.9414)
+[2026-12-05 00:02:24.708] [matching-service] ride request from Alex at (33.7455, -117.8677) [req_id=trip_1796457744703]
+[2026-12-05 00:02:24.765] [matching-service] PEER LOOKUP path=D1->D2->D3->D4 resources=['D1', 'D2', 'D3', 'D4']
+[2026-12-05 00:02:24.766] [matching-service] matched Alex -> D1 (ride_id=ride-Alex-D1); pushing assignment
+[2026-12-05 00:02:24.926] [matching-service] driver D1 acknowledged ride ride-Alex-D1
+[2026-12-05 00:02:24.932] [matching-service] published ride.assigned event to TCP broker for ride-Alex-D1
+[2026-12-05 00:02:29.264] [matching-service] IDEMPOTENCY: duplicate request trip_1796457744703; returning cached response
+[2026-12-05 00:02:30.727] [matching-service] IDEMPOTENCY: duplicate request trip_1796457744703; returning cached response
+[2026-12-05 00:41:39.918] [matching-service] driver registered: D4 at (33.7739, -117.9414)

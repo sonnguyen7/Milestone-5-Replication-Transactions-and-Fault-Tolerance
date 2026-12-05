@@ -1,0 +1,7 @@
+[2026-12-05T07:58:18.679+00:00] [broker] listening on TCP port 9200
+[2026-12-05T08:01:05.169+00:00] [broker] JOIN driver-D1-group ('group', 'drivers.local')
+[2026-12-05T08:01:09.328+00:00] [broker] JOIN driver-D2-group ('group', 'drivers.local')
+[2026-12-05T08:01:13.787+00:00] [broker] JOIN driver-D3-group ('group', 'drivers.local')
+[2026-12-05T08:01:18.403+00:00] [broker] JOIN driver-D4-group ('group', 'drivers.local')
+[2026-12-05T08:02:24.930+00:00] [broker] SEND {'op': 'publish', 'target': 'ride.assigned', 'message_id': 'a85c79d4-c7dc-4327-904b-9cc08d671c5a', 'timestamp': '2026-12-05T08:02:24.927352+00:00', 'payload': {'status': 'matched', 'ride_id': 'ride-Alex-D1', 'driver_id': 'D1', 'request_id': 'trip_1796457744703', 'lookup_path': ['D1', 'D2', 'D3', 'D4']}} recipients=0
+[2026-12-05T08:41:37.839+00:00] [broker] JOIN driver-D4-group ('group', 'drivers.local')
