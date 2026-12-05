@@ -541,6 +541,7 @@ HTML_PAGE = """<!DOCTYPE html>
   <script>
     let currentRequestId = "trip_" + Date.now();
     let retryCount = 0;
+    let hasBooked = false;
 
     function switchView(name) {
       document.getElementById("view_rider").classList.toggle("active", name === "rider");
@@ -562,6 +563,12 @@ HTML_PAGE = """<!DOCTYPE html>
     }
 
     async function bookRide(isRetry) {
+      if (isRetry && !hasBooked) {
+        const notice = document.getElementById("retry_notice");
+        notice.style.display = "block";
+        notice.textContent = "Request a ride first before testing Retry Same Trip.";
+        return;
+      }
       if (!isRetry) {
         currentRequestId = "trip_" + Date.now();
         retryCount = 0;
@@ -584,16 +591,17 @@ HTML_PAGE = """<!DOCTYPE html>
         });
         const data = await res.json();
         if (data.status === "matched") {
+          hasBooked = true;
           document.getElementById("trip_status").textContent =
-            `Driver ${data.driver_id} is matched for ${rider}`;
+            `Driver ${data.driver_id} is matched for${rider}`;
           document.getElementById("trip_meta").textContent =
             `Heading to ${dropoff} • Trip ID: ${data.ride_id}`;
-          if (isRetry) {
+          if (data.duplicate) {
             retryCount += 1;
             const notice = document.getElementById("retry_notice");
             notice.style.display = "block";
             notice.textContent =
-              `Duplicate request ignored (Retry #${retryCount}) — still matched with Driver ${data.driver_id} (Trip ID: ${data.ride_id}). No second driver booked.`;
+              `Duplicate request ignored (Retry #${retryCount}) — still matched with Driver ${data.driver_id} (Trip ID:${data.ride_id}). No second driver booked.`;
           }
         } else if (data.status === "no_drivers_available") {
           document.getElementById("trip_status").textContent = "No drivers available right now";
@@ -632,7 +640,7 @@ HTML_PAGE = """<!DOCTYPE html>
         const data = await res.json();
         if (res.ok && data.status === "registered") {
           document.getElementById("reg_status").textContent = `Driver ${driverId} joining OC network`;
-          document.getElementById("reg_meta").textContent = `Starting driver service on port ${port} at (${lat}, ${lon}).`;
+          document.getElementById("reg_meta").textContent = `Starting driver service on port ${port} at (${lat},${lon}).`;
         } else {
           document.getElementById("reg_status").textContent = "Registration response: " + (data.status || res.status);
           document.getElementById("reg_meta").textContent = "Check driver inputs and try again.";
@@ -660,7 +668,7 @@ HTML_PAGE = """<!DOCTYPE html>
             return `<div class="driver-item">
               <div>
                 <div class="driver-name">Driver ${id}</div>
-                <div class="driver-sub">Area: (${Number(d.lat).toFixed(2)}, ${Number(d.lon).toFixed(2)})</div>
+                <div class="driver-sub">Area: (${Number(d.lat).toFixed(2)},${Number(d.lon).toFixed(2)})</div>
               </div>
               ${badge}
             </div>`;
@@ -789,7 +797,7 @@ class Handler(BaseHTTPRequestHandler):
                     self._respond(409, {"status": "request_id_conflict"})
                 else:
                     log(SERVICE, f"IDEMPOTENCY: duplicate request {request_id}; returning cached response")
-                    self._respond(code, result)
+                    self._respond(code, dict(result, duplicate=True))
                 return
             log(SERVICE, f"ride request from {rider_id} at ({lat}, {lon}) [req_id={request_id}]")
             try:
