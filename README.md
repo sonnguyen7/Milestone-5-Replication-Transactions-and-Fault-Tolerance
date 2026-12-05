@@ -155,17 +155,28 @@ Start from a clean reset (Section 4) with all 6 services running and `http://loc
 
 ### Step 6: Replication Behavior & ACID Rollback
 
-* **Action:** Stay in the **`client`** terminal. First, query two different nodes (`D1` on `9301` and `D4` on `9304`) to prove both replicas hold identical data; next, inject a simulated mid-transaction crash (`--fail-step after_booking`) on `D3` and re-check status:
-  ```powershell
-  py coordination_client.py 127.0.0.1:9301 status
-  py coordination_client.py 127.0.0.1:9304 status
-  py coordination_client.py 127.0.0.1:9301 reserve --resource D3 --rider bob --request-id bob-abort --fail-step after_booking
-  py coordination_client.py 127.0.0.1:9304 status
-  ```
-* **What to Highlight:**
-  * In the first two `status` outputs: `"quorum_met": true`, `"replicated_to"`, matching `last_seq`, and identical `bookings` and `rides` rows across separate `.db` files (`D1-ledger.db` and `D4-ledger.db`).
-  * In the fault-injected command: `"status": "aborted"` with `"reason": "simulated_mid_tx_failure"`.
-  * In the final `status` output: `D3` is **completely absent** from both `bookings` and `rides`, proving ACID atomicity rolled back the partial write cleanly.
+- **Action:** Stay in the **`client`** terminal and run these 4 commands one by one:
+  1. Check `D1`'s ledger (`9301`):
+     ```powershell
+     py coordination_client.py 127.0.0.1:9301 status
+     ```
+  2. Check `D4`'s ledger (`9304`):
+     ```powershell
+     py coordination_client.py 127.0.0.1:9304 status
+     ```
+  3. Try to reserve `D3` for `bob`, while forcing a fake mid-transaction crash (`--fail-step after_booking`):
+     ```powershell
+     py coordination_client.py 127.0.0.1:9301 reserve --resource D3 --rider bob --request-id bob-abort --fail-step after_booking
+     ```
+  4. Check `D4`'s ledger (`9304`) again to see that Bob's failed booking was not saved:
+     ```powershell
+     py coordination_client.py 127.0.0.1:9304 status
+     ```
+
+- **What to Highlight (Ignore `history`—it looks different per node):**
+  - **Commands 1 & 2 (Replicas Match):** Point out that `D1` and `D4` use **different `.db` files** (`D1-ledger.db` vs. `D4-ledger.db`), yet both have the **same `last_seq` (`2`)** and the **exact same `bookings` and `rides`** (`ride-Alex-D1` for Alex and `alice-1` for Alice). That proves data is replicated across nodes instead of living in one place.
+  - **Command 3 (Simulated Crash / Rollback):** Point out `"status": "aborted"` and `"reason": "simulated_mid_tx_failure"`. A failure happened partway through saving the ride, so the transaction rolled back instead of leaving half-saved data.
+  - **Command 4 (Clean State Confirmed):** Scroll through `bookings` and `rides` and point out that **`D3` is not there**—proving the rolled-back transaction never made it into the saved ledger.[cite: 8, 9, 10, 11]  
 
 ### Step 7: Failure and Recovery Demonstration
 
