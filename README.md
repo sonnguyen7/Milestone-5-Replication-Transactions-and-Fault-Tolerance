@@ -198,17 +198,17 @@ Start from a clean reset (Section 4) with all 6 services running and `http://loc
 
 ### Step 8: Summary of What Each Group Member Implemented
 
-* **Action:** Conclude the video by displaying the Team Contributions table below (or a summary slide) and briefly reading through each member's implemented components.
+- **Action:** Conclude the video by displaying the Milestone 5 Team Contributions table below (or a summary slide) and briefly reading through each member's implemented components.
 
-| Team Member | Contributions |
+| Team Member | Milestone 5 Contributions |
 | :--- | :--- |
-| **Son Nguyen** | Matching Service HTTP gateway (`matching_service.py`), OC RideShare Web UI, Euclidean distance matching, dynamic driver registration, and idempotent request handling |
+| **Son Nguyen** | Matching Service HTTP gateway (`matching_service.py`), OC RideShare Web UI, Euclidean distance matching, dynamic driver registration/spawning, and idempotent request deduplication |
 | **Jayson Verana** | Primary-Backup replication with majority quorum, per-node SQLite ledger replicas (`data/D*-ledger.db`), and `C_SYNC` crash-recovery catch-up (`coordination.py`) |
 | **Melissa Marie Gandara** | Multi-step ACID ride-assignment transactions, SQLite savepoints, fault-injected `TX_ABORT` rollback (`--fail-step after_booking`), and audit history logging |
 | **Austin Menh** | Peer-to-peer (P2P) TCP ring overlay, dynamic peer join/discovery, and `PEER LOOKUP` routing (`peer_overlay.py`, `peer_client.py`) |
-| **Terry Lo** | Numeric Bully leader election, centralized mutual exclusion with 5-second leased grants, epoch fencing, and leader failover (`coordination.py`, `coordination_node.py`) |
-| **Vincent Trung** | Driver service HTTP `/assign` endpoint (`driver_service.py`), TCP pub-sub event broker (`event_broker.py`, `messaging.py`, `subscriber.py`), and JSON wire marshalling logs |
-| **Nick Breeding** | Lamport logical clocks, deterministic causal event log verification (`ordered_logs.py`), automated 7-test `unittest` suite (`test_coordination.py`, `demo_coordination.py`), and CLI test clients |
+| **Terry Lo** | Numeric Bully leader election, centralized mutual exclusion with 5-second leased grants, epoch fencing, and automatic leader failover (`coordination.py`, `coordination_node.py`) |
+| **Vincent Trung** | Driver service HTTP `/assign` endpoint & state handling (`driver_service.py`), TCP pub-sub event broker (`event_broker.py`, `messaging.py`, `subscriber.py`), and JSON wire marshalling logs |
+| **Nick Breeding** | Lamport logical clocks, deterministic causal event log verification (`ordered_logs.py`), automated 7-test `unittest` suite (`test_coordination.py`, `demo_coordination.py`), and CLI test clients |  
 
 ## 7. Architecture, Files & Port Allocations
 
