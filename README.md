@@ -27,6 +27,7 @@ Before running a manual demo, you can verify all 7 unit and integration tests (L
 ```
 py -m unittest -v test_coordination
 
+
 ```
 
 *(Use `python3` instead of `py` on macOS/Linux.)*
@@ -40,6 +41,7 @@ py -m unittest -v test_coordination
 > ```
 > Remove-Item -Recurse -Force data\*.db, logs\* -ErrorAction SilentlyContinue
 > 
+> 
 > ```
 
 Open **7 labeled PowerShell terminals** in VS Code (`event broker`, `matching service`, `d1`, `d2`, `d3`, `d4`, and `client`) and start the services in this exact order:
@@ -49,12 +51,14 @@ Open **7 labeled PowerShell terminals** in VS Code (`event broker`, `matching se
    ```
    py event_broker.py
    
+   
    ```
 
 2. **Terminal 2 — `matching service` (HTTP & OC RideShare Web UI — Port 9000):**
 
    ```
    py matching_service.py
+   
    
    ```
 
@@ -65,6 +69,7 @@ Open **7 labeled PowerShell terminals** in VS Code (`event broker`, `matching se
    ```
    py driver_service.py D1 9101 33.7455 -117.8677 drivers.local 9301
    
+   
    ```
 
    *Start `D1` first so peer port `9301` is listening as the bootstrap seed.*
@@ -74,6 +79,7 @@ Open **7 labeled PowerShell terminals** in VS Code (`event broker`, `matching se
    ```
    py driver_service.py D2 9102 33.6503 -117.7438 drivers.local 9302 127.0.0.1:9301
    
+   
    ```
 
 5. **Terminal 5 — `d3` (Anaheim Resort):**
@@ -81,12 +87,14 @@ Open **7 labeled PowerShell terminals** in VS Code (`event broker`, `matching se
    ```
    py driver_service.py D3 9103 33.8090 -117.9190 drivers.local 9303 127.0.0.1:9301
    
+   
    ```
 
 6. **Terminal 6 — `d4` (Central OC — Highest Priority / Elected Primary):**
 
    ```
    py driver_service.py D4 9104 33.7739 -117.9414 drivers.local 9304 127.0.0.1:9301
+   
    
    ```
 
@@ -157,6 +165,7 @@ Start from a clean reset (Section 4) with all 6 services running and `http://loc
   ```
   PEER LOOKUP path=D1->D2->D3->D4 resources=['D1', 'D2', 'D3', 'D4']
   
+  
   ```
 
   Explain that `matching_service.py` queries `PEER_SEEDS` (`127.0.0.1:9301–9304`) across the live P2P ring rather than using a hardcoded driver list.
@@ -168,6 +177,7 @@ Start from a clean reset (Section 4) with all 6 services running and `http://loc
   ```
   py coordination_client.py 127.0.0.1:9301 reserve --resource D2 --rider alice --request-id alice-1
   py coordination_client.py 127.0.0.1:9302 reserve --resource D2 --rider bob --request-id bob-1
+  
   
   ```
 
@@ -186,6 +196,7 @@ Start from a clean reset (Section 4) with all 6 services running and `http://loc
   py coordination_client.py 127.0.0.1:9304 status
   py coordination_client.py 127.0.0.1:9301 reserve --resource D3 --rider bob --request-id bob-abort --fail-step after_booking
   py coordination_client.py 127.0.0.1:9304 status
+  
   
   ```
 
@@ -206,6 +217,7 @@ Start from a clean reset (Section 4) with all 6 services running and `http://loc
      ```
      py coordination_client.py 127.0.0.1:9303 status
      
+     
      ```
 
      Confirm `"leader": "D3"` with an incremented epoch and Alice's booking intact.
@@ -214,6 +226,7 @@ Start from a clean reset (Section 4) with all 6 services running and `http://loc
 
      ```
      py coordination_client.py 127.0.0.1:9301 reserve --resource D3 --rider carol --request-id carol-1
+     
      
      ```
 
@@ -224,12 +237,14 @@ Start from a clean reset (Section 4) with all 6 services running and `http://loc
      ```
      py driver_service.py D4 9104 33.7739 -117.9414 drivers.local 9304 127.0.0.1:9301
      
+     
      ```
 
      Wait \~2 seconds, then check `D4` in **`client`**:
 
      ```
      py coordination_client.py 127.0.0.1:9304 status
+     
      
      ```
 
@@ -240,6 +255,7 @@ Start from a clean reset (Section 4) with all 6 services running and `http://loc
      ```
      py ordered_logs.py logs/coordination --check
      
+     
      ```
 
      Confirm all Lamport logical clock causal pairs pass with zero errors.
@@ -248,15 +264,15 @@ Start from a clean reset (Section 4) with all 6 services running and `http://loc
 
 * **Action:** Conclude the video by displaying the Team Contributions table below (or a summary slide) and briefly stating what each group member built.
 
-| Team Member | Contributions |
-| :--- | :--- |
-| **Son Nguyen** | *[Add implemented components]* |
-| **Jayson Verana** | *[Add implemented components]* |
-| **Melissa Marie Gandara** | *[Add implemented components]* |
-| **Austin Menh** | *[Add implemented components]* |
-| **Terry Lo** | *[Add implemented components]* |
-| **Vincent Trung** | *[Add implemented components]* |
-| **Nick Breeding** | *[Add implemented components]* |
+| Team Member | Contributions | 
+| ----- | ----- | 
+| **Son Nguyen** | Matching Service HTTP gateway (`matching_service.py`), OC RideShare Web UI, Euclidean distance matching, dynamic driver registration, and idempotent request handling | 
+| **Jayson Verana** | Primary-Backup replication with majority quorum, per-node SQLite ledger replicas (`data/D*-ledger.db`), and `C_SYNC` crash-recovery catch-up (`coordination.py`) | 
+| **Melissa Marie Gandara** | Multi-step ACID ride-assignment transactions, SQLite savepoints, fault-injected `TX_ABORT` rollback (`--fail-step after_booking`), and audit history logging | 
+| **Austin Menh** | Peer-to-peer (P2P) TCP ring overlay, dynamic peer join/discovery, and `PEER LOOKUP` routing (`peer_overlay.py`, `peer_client.py`) | 
+| **Terry Lo** | Numeric Bully leader election, centralized mutual exclusion with 5-second leased grants, epoch fencing, and leader failover (`coordination.py`, `coordination_node.py`) | 
+| **Vincent Trung** | Driver service HTTP `/assign` endpoint (`driver_service.py`), TCP pub-sub event broker (`event_broker.py`, `messaging.py`, `subscriber.py`), and JSON wire marshalling logs | 
+| **Nick Breeding** | Lamport logical clocks, deterministic causal event log verification (`ordered_logs.py`), automated 7-test `unittest` suite (`test_coordination.py`, `demo_coordination.py`), and CLI test clients | 
 
 ## 7. Architecture, Files & Port Allocations
 
