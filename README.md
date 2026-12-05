@@ -7,27 +7,21 @@
 ## 1. Required Software
 
 * **Python 3.10+** (Tested on Python 3.14+)
-
 * **Visual Studio Code** (or any code editor / terminal emulator)
-
 * **PowerShell** (Windows) or **Terminal** (macOS/Linux)
-
 * **Modern Web Browser** (Chrome, Edge, Firefox, or Safari)
 
 ## 2. How to Install Dependencies
 
 * **Standard Library Only:** This project runs entirely on Python's built-in modules (`http.server`, `socket`, `socketserver`, `threading`, `json`, `math`, `urllib`, `sqlite3`, `subprocess`, `unittest`, `argparse`, `uuid`, `pathlib`, `contextlib`, `concurrent.futures`).
-
 * **No `pip install` required:** There are no third-party dependencies. Allow local loopback communication (`127.0.0.1` / `localhost`) if prompted by your operating system firewall.
 
 ## 3. Automated Test Suite Verification
 
 Before running a manual demo, you can verify all 7 unit and integration tests (Lamport clocks, Bully priority, lease expiry, epoch fencing, multi-process failover, replication, and HTTP `/assign` reservation) in one command:
 
-```
+```powershell
 py -m unittest -v test_coordination
-
-
 ```
 
 *(Use `python3` instead of `py` on macOS/Linux.)*
@@ -36,99 +30,74 @@ py -m unittest -v test_coordination
 
 ## 4. How to Start Each Service (Clean Multi-Terminal Setup)
 
-> **Important Note on State & Re-Testing:** Each driver node maintains its own durable SQLite replica (`data/D1-ledger.db` through `data/D4-ledger.db`). Before starting a fresh demo or recording a new take, stop all running terminals (`Ctrl + C`) and wipe old databases and logs:
+> **Important Note on State & Re-Testing:** Each driver node maintains its own durable SQLite replica (`data/D1-ledger.db` through `data/D4-ledger.db`). Before starting a fresh demo or recording a new take, stop all running terminals (`Ctrl + C`) and wipe old databases and logs so leftover bookings do not cause unexpected conflicts:
 >
-> ```
+> ```powershell
 > Remove-Item -Recurse -Force data\*.db, logs\* -ErrorAction SilentlyContinue
-> 
-> 
 > ```
+> *(Verify in the VS Code Explorer sidebar that `data\` is empty before starting the services below.)*
 
 Open **7 labeled PowerShell terminals** in VS Code (`event broker`, `matching service`, `d1`, `d2`, `d3`, `d4`, and `client`) and start the services in this exact order:
 
 1. **Terminal 1 — `event broker` (TCP Port 9200):**
-
-   ```
+   ```powershell
    py event_broker.py
-   
-   
    ```
+   *(Leave this running—it handles asynchronous `ride.assigned` events.)*
 
 2. **Terminal 2 — `matching service` (HTTP & OC RideShare Web UI — Port 9000):**
-
-   ```
+   ```powershell
    py matching_service.py
-   
-   
    ```
-
-   *Wait \~2 seconds until it prints `Starting Matching Service on port 9000...` before launching drivers.*
+   *(Wait ~2 seconds until it prints `Starting Matching Service on port 9000...` before launching any driver nodes.)*
 
 3. **Terminal 3 — `d1` (Seed Node — Downtown Santa Ana):**
-
-   ```
+   ```powershell
    py driver_service.py D1 9101 33.7455 -117.8677 drivers.local 9301
-   
-   
    ```
-
-   *Start `D1` first so peer port `9301` is listening as the bootstrap seed.*
+   *(Always start `D1` first so peer port `9301` is listening as the bootstrap seed for `D2`–`D4`.)*
 
 4. **Terminal 4 — `d2` (Irvine Spectrum):**
-
-   ```
+   ```powershell
    py driver_service.py D2 9102 33.6503 -117.7438 drivers.local 9302 127.0.0.1:9301
-   
-   
    ```
 
 5. **Terminal 5 — `d3` (Anaheim Resort):**
-
-   ```
+   ```powershell
    py driver_service.py D3 9103 33.8090 -117.9190 drivers.local 9303 127.0.0.1:9301
-   
-   
    ```
 
 6. **Terminal 6 — `d4` (Central OC — Highest Priority / Elected Primary):**
-
-   ```
+   ```powershell
    py driver_service.py D4 9104 33.7739 -117.9414 drivers.local 9304 127.0.0.1:9301
-   
-   
    ```
 
-7. **Terminal 7 — `client`:** Keep open for running `coordination_client.py` and `ordered_logs.py` commands.
+7. **Terminal 7 — `client`:** Keep this terminal empty and ready for running `coordination_client.py` and `ordered_logs.py` commands.
 
-Wait \~2 seconds after `D4` starts for peer discovery and Bully leader election to settle, then open **`http://localhost:9000/`** in your browser.
+*(Wait ~2 seconds after `D4` starts so peer discovery and Bully leader election settle, then open **`http://localhost:9000/`** in your browser and confirm `Driver D1` through `Driver D4` all show a green **Available** badge.)*
 
 ## 5. 3-Minute UI Presentation Video Guide (User-Facing Walkthrough)
 
 This video focuses strictly on the **OC RideShare** browser UI (`http://localhost:9000/`) with no terminals or logs on screen, demonstrating live rider requests, **Euclidean distance** matching (`math.dist`), and dynamic driver registration with zero hardcoding.
 
 * **0:00 – 0:25 | Intro & Live Driver Pool**
-
-  * Show `http://localhost:9000/` full-screen with `Driver D1` through `Driver D4` online and marked **Available** at their Orange County coordinates.
+  * **Action:** Show `http://localhost:9000/` full-screen (keep VS Code hidden for this video). Point to the **Nearby OC Drivers** panel on the right showing `Driver D1` through `Driver D4` online and marked **Available** with their Orange County coordinates.
+  * **Talking Point:** Introduce **OC RideShare** and explain that each card represents a live, independent driver node reporting its real-time coordinates and availability.
 
 * **0:25 – 1:10 | Dynamic Driver Registration (No Hardcoding)**
-
-  * Click the **Register as Driver** tab.
-
-  * Enter `D5`, port `9105`, and coordinates (e.g., `33.7700, -117.9400`), then click **Register Driver**.
-
-  * Explain that the backend spawns a real `driver_service.py` process that joins the P2P overlay and appears automatically in the **Active OC Driver Roster** as **Available**.
+  * **Action:** Click the **Register as Driver** tab at the top. Leave `Driver ID` as `D5` and `Driver Port` as `9105`, enter Orange County coordinates (for example, `33.7700` and `-117.9400`), and click **Register Driver**.
+  * **Wait & Verify:** Pause ~2 seconds while the status updates to `Driver D5 joining OC network`, then point out `Driver D5` appearing automatically in the **Active OC Driver Roster** with a green **Available** badge.
+  * **Talking Point:** Emphasize that this is not hardcoded in JavaScript—submitting the form spawns a real `driver_service.py` process on HTTP port `9105` / peer port `9305` that joins the live P2P overlay.
 
 * **1:10 – 2:25 | Live Rider Requests & Euclidean Distance Matching**
-
-  * Switch back to **Request Ride**.
-
-  * Select **Downtown Santa Ana** (`33.7455, -117.8677`), pick a drop-off (e.g., **South Coast Plaza**), enter a rider name (`Alex`), and click **Request Ride**. Point out that `D1` is matched because it has the shortest straight-line Euclidean distance, and `D1` immediately flips to **On Trip**.
-
-  * Next, select **Irvine Spectrum** (`33.6503, -117.7438`)—or type custom coordinates—enter a second rider name (`Maya`), and click **Request Ride**. Point out that the service dynamically recalculates Euclidean distance and matches `D2` instead.
+  * **Action (Request 1 — Santa Ana):** Switch back to the **Request Ride** tab. Click the **Downtown Santa Ana** preset (`33.7455, -117.8677`), select a drop-off (such as **South Coast Plaza**), keep Rider Name as `Alex`, and click **Request Ride**.
+  * **Verify (Request 1):** Point out the confirmation box (`Driver D1 is matched for Alex`) and watch `Driver D1` immediately flip from **Available** to **On Trip**.
+  * **Action (Request 2 — Irvine):** To prove matching is live and not hardcoded, click the **Irvine Spectrum** preset (`33.6503, -117.7438`)—or manually type custom coordinates into the Latitude/Longitude boxes—change Rider Name to `Maya`, and click **Request Ride**.
+  * **Verify (Request 2):** Point out that the service dynamically recalculates straight-line **Euclidean distance** (`math.dist`) across all remaining available drivers and matches `Driver D2` (`33.65, -117.74`) instead.
 
 * **2:25 – 3:00 | Idempotent Retry & Wrap-Up**
-
-  * Click **Retry Same Trip** once to show that retrying the same `request_id` safely returns the cached match without booking a second driver.
+  * **Action:** Immediately click **Retry Same Trip** once (this resends Maya's exact same `request_id`).
+  * **Verify:** Point out that it safely returns the existing match (`Driver D2`) without booking a second driver or changing any other driver's status.
 
 ## 6. Final Technical Demo Video Guide (Step-by-Step Checklist)
 
@@ -136,164 +105,122 @@ Start from a clean reset (Section 4) with all 6 services running and `http://loc
 
 ### Step 1: Complete System Running
 
-* **Action:** Show the 6 running VS Code terminals (`event broker`, `matching service`, `d1`–`d4`), expand the `data\` folder in the VS Code sidebar to show the 4 independent SQLite replica files (`D1-ledger.db` through `D4-ledger.db`), and show `http://localhost:9000/` with `D1–D4` **Available**.
-
-* **Note:** Do not click to open `.db` files in VS Code (they are binary SQLite files).
+* **Action:** Start in VS Code, pan across the 6 active terminals on the bottom right (`event broker`, `matching service`, `d1`, `d2`, `d3`, `d4`), expand the `data\` folder in the left Explorer sidebar, and then switch to your browser (`http://localhost:9000/`).
+* **What to Highlight:**
+  * All 6 services running cleanly with no errors.
+  * 4 separate SQLite replica files in `data\` (`D1-ledger.db` through `D4-ledger.db`). *(Do **not** click to open `.db` files in VS Code—SQLite files are binary and will only show an unsupported-encoding banner; just point to them in the sidebar.)*
+  * `Driver D1` through `Driver D4` listed as **Available** in the **OC RideShare** browser UI.
 
 ### Step 2: Main User Workflow
 
-* **Action:** In `http://localhost:9000/`, choose **Downtown Santa Ana** and **South Coast Plaza**, enter `Alex`, and click **Request Ride**.
-
-* **Verify:** `Driver D1` is matched and flips from **Available** to **On Trip**. Click **Retry Same Trip** to show idempotency prevents double-booking.
+* **Action:** Stay in `http://localhost:9000/` (**Request Ride** tab).
+  1. Click **Downtown Santa Ana**, choose **South Coast Plaza** from the Drop-off dropdown, keep Rider Name as `Alex`, and click **Request Ride**.
+  2. Immediately click **Retry Same Trip** once.
+* **What to Highlight:**
+  * The trip status box updates to `Driver D1 is matched for Alex` and `Driver D1` flips from **Available** to **On Trip**.
+  * Clicking **Retry Same Trip** reuses the same `request_id` and returns the cached match rather than double-booking another driver (idempotency).
 
 ### Step 3: Communication Among Services
 
-* **Action:** Switch to VS Code and inspect:
-
-  1. **`matching service` terminal:** Point out `[UNMARSHAL]` / `[MARSHAL]` JSON wire-byte logs, `matched Alex -> D1 ... pushing assignment` (HTTP `POST /assign` to `127.0.0.1:9101`), and `published ride.assigned event to TCP broker`.
-
-  2. **`d1` terminal:** Show it received and acknowledged `/assign`.
-
-  3. **`event broker` terminal:** Show it received and dispatched the `ride.assigned` event on TCP port `9200`.
+* **Action:** Switch back to VS Code and inspect three terminals in order:
+  1. **`matching service` terminal:** Scroll slightly up to show the `[UNMARSHAL]` / `[MARSHAL]` raw JSON wire-byte logs for `POST /ride/request`, the `matched Alex -> D1 ... pushing assignment` line (HTTP `POST /assign` to `127.0.0.1:9101`), and `published ride.assigned event to TCP broker`.
+  2. **`d1` terminal:** Show that `D1` received and acknowledged the HTTP `/assign` request from the matching service.
+  3. **`event broker` terminal:** Show that the standalone TCP broker (port `9200`) received and dispatched the asynchronous `ride.assigned` event.
+* **What to Highlight:** One user click triggers synchronous HTTP request-reply with JSON marshalling, direct driver assignment over HTTP, and asynchronous pub-sub event broadcasting over TCP.
 
 ### Step 4: P2P Lookup
 
-* **Action:** Open `logs/matching-service.log` in VS Code.
-
-* **Verify:** Highlight the `PEER LOOKUP` entry:
-
-  ```
+* **Action:** In the VS Code Explorer sidebar, expand `logs\` and open `matching-service.log`.
+* **What to Highlight:** Find and highlight the `PEER LOOKUP` line generated by Alex's ride request:
+  ```text
   PEER LOOKUP path=D1->D2->D3->D4 resources=['D1', 'D2', 'D3', 'D4']
-  
-  
   ```
-
-  Explain that `matching_service.py` queries `PEER_SEEDS` (`127.0.0.1:9301–9304`) across the live P2P ring rather than using a hardcoded driver list.
+  *(Explain that `matching_service.py` does not use a hardcoded driver list—it queries `PEER_SEEDS` (`127.0.0.1:9301–9304`) across the live P2P ring overlay to discover active drivers, their coordinates, and their real-time availability.)*
 
 ### Step 5: Coordination Mechanism (Leader Election & Mutual Exclusion)
 
-* **Action:** In the **`client`** terminal, reserve `D2` for `alice`, then submit a competing reservation for `D2` by `bob` through another peer:
-
-  ```
+* **Action:** Click the **`client`** terminal in VS Code and run these two commands one after the other (the first reserves `D2` for `alice`; the second immediately tries to reserve the exact same driver `D2` for `bob` through a different peer):
+  ```powershell
   py coordination_client.py 127.0.0.1:9301 reserve --resource D2 --rider alice --request-id alice-1
   py coordination_client.py 127.0.0.1:9302 reserve --resource D2 --rider bob --request-id bob-1
-  
-  
   ```
-
-* **Verify:**
-
-  * Command 1 returns `"status": "reserved"` under the Bully-elected Primary (`D4`).
-
-  * Command 2 returns `"status": "conflict"`, proving mutual exclusion prevents double-booking.
+* **What to Highlight:**
+  * Command 1 returns `"status": "reserved"` (coordinated through the Bully-elected Primary `D4` using a 5-second leased grant).
+  * Command 2 returns `"status": "conflict"`, proving centralized mutual exclusion prevents two riders from booking the same driver concurrently.
 
 ### Step 6: Replication Behavior & ACID Rollback
 
-* **Action:** In the **`client`** terminal, compare replica status across two nodes (`D1` and `D4`), then inject a mid-transaction failure (`--fail-step after_booking`) on `D3`:
-
-  ```
+* **Action:** Stay in the **`client`** terminal. First, query two different nodes (`D1` on `9301` and `D4` on `9304`) to prove both replicas hold identical data; next, inject a simulated mid-transaction crash (`--fail-step after_booking`) on `D3` and re-check status:
+  ```powershell
   py coordination_client.py 127.0.0.1:9301 status
   py coordination_client.py 127.0.0.1:9304 status
   py coordination_client.py 127.0.0.1:9301 reserve --resource D3 --rider bob --request-id bob-abort --fail-step after_booking
   py coordination_client.py 127.0.0.1:9304 status
-  
-  
   ```
-
-* **Verify:**
-
-  * Both `status` outputs show `"quorum_met": true`, `"replicated_to"`, matching `last_seq`, and identical `bookings` and `rides` rows across separate `.db` replicas.
-
-  * The fault-injected request returns `"status": "aborted"` (`"reason": "simulated_mid_tx_failure"`), and the follow-up `status` confirms `D3` has **zero** partial rows persisted.
+* **What to Highlight:**
+  * In the first two `status` outputs: `"quorum_met": true`, `"replicated_to"`, matching `last_seq`, and identical `bookings` and `rides` rows across separate `.db` files (`D1-ledger.db` and `D4-ledger.db`).
+  * In the fault-injected command: `"status": "aborted"` with `"reason": "simulated_mid_tx_failure"`.
+  * In the final `status` output: `D3` is **completely absent** from both `bookings` and `rides`, proving ACID atomicity rolled back the partial write cleanly.
 
 ### Step 7: Failure and Recovery Demonstration
 
-* **Action:**
-
-  1. **Crash Primary (`D4`):** Click the **`d4`** terminal and press **`Ctrl + C`**. Wait \~2 seconds.
-
-  2. **Verify Failover:** In **`client`**, run:
-
-     ```
+* **Action:** Alternate between the **`d4`** and **`client`** terminals:
+  1. **Crash the Primary (`D4`):** Click inside the **`d4`** terminal and press **`Ctrl + C`** to terminate it. *(Wait ~2 seconds for periodic probes to detect the crash and run Bully election.)*
+  2. **Verify Automatic Failover:** In **`client`**, run:
+     ```powershell
      py coordination_client.py 127.0.0.1:9303 status
-     
-     
      ```
-
-     Confirm `"leader": "D3"` with an incremented epoch and Alice's booking intact.
-
-  3. **Commit while `D4` is down:** In **`client`**, reserve `D3` for `carol`:
-
-     ```
+     *(Point out `"leader": "D3"` with an incremented `epoch` and Alice's earlier booking still intact in `D3`'s replica.)*
+  3. **Commit a New Booking While `D4` Is Down:** In **`client`**, reserve `D3` for `carol`:
+     ```powershell
      py coordination_client.py 127.0.0.1:9301 reserve --resource D3 --rider carol --request-id carol-1
-     
-     
      ```
-
-     Confirm `"status": "reserved"` and `"quorum_met": true` across the 3 surviving replicas.
-
-  4. **Recover `D4` (`C_SYNC`):** Restart `D4` in the **`d4`** terminal:
-
-     ```
+     *(Point out `"status": "reserved"` and `"quorum_met": true`—the 3 surviving nodes still form a majority quorum.)*
+  4. **Restart `D4` (Crash Recovery via `C_SYNC`):** Click the **`d4`** terminal and restart `D4`:
+     ```powershell
      py driver_service.py D4 9104 33.7739 -117.9414 drivers.local 9304 127.0.0.1:9301
-     
-     
      ```
-
-     Wait \~2 seconds, then check `D4` in **`client`**:
-
-     ```
+     *(Wait ~2 seconds for `D4` to rejoin and sync, then check `D4` in **`client`**:)*
+     ```powershell
      py coordination_client.py 127.0.0.1:9304 status
-     
-     
      ```
-
-     Confirm `D4` caught up via `C_SYNC` to the latest `last_seq` with both Alice's and Carol's bookings present.
-
-  5. **Verify Causal Event Ordering:** Stop `d1`–`d4` (`Ctrl + C`), then run in **`client`**:
-
-     ```
+     *(Point out that `D4` automatically caught up via `C_SYNC`—its `last_seq` matches the cluster and both `alice-1` and `carol-1` are present in `D4-ledger.db`.)*
+  5. **Verify Causal Event Ordering:** Stop `d1`, `d2`, `d3`, and `d4` (`Ctrl + C` in each terminal), then run in **`client`**:
+     ```powershell
      py ordered_logs.py logs/coordination --check
-     
-     
      ```
-
-     Confirm all Lamport logical clock causal pairs pass with zero errors.
+     *(Point out that every Lamport logical clock `SEND < RECEIVE` causal pair passes with zero errors.)*
 
 ### Step 8: Summary of What Each Group Member Implemented
 
-* **Action:** Conclude the video by displaying the Team Contributions table below (or a summary slide) and briefly stating what each group member built.
+* **Action:** Conclude the video by displaying the Team Contributions table below (or a summary slide) and briefly reading through each member's implemented components.
 
-| Team Member | Contributions | 
-| ----- | ----- | 
-| **Son Nguyen** | Matching Service HTTP gateway (`matching_service.py`), OC RideShare Web UI, Euclidean distance matching, dynamic driver registration, and idempotent request handling | 
-| **Jayson Verana** | Primary-Backup replication with majority quorum, per-node SQLite ledger replicas (`data/D*-ledger.db`), and `C_SYNC` crash-recovery catch-up (`coordination.py`) | 
-| **Melissa Marie Gandara** | Multi-step ACID ride-assignment transactions, SQLite savepoints, fault-injected `TX_ABORT` rollback (`--fail-step after_booking`), and audit history logging | 
-| **Austin Menh** | Peer-to-peer (P2P) TCP ring overlay, dynamic peer join/discovery, and `PEER LOOKUP` routing (`peer_overlay.py`, `peer_client.py`) | 
-| **Terry Lo** | Numeric Bully leader election, centralized mutual exclusion with 5-second leased grants, epoch fencing, and leader failover (`coordination.py`, `coordination_node.py`) | 
-| **Vincent Trung** | Driver service HTTP `/assign` endpoint (`driver_service.py`), TCP pub-sub event broker (`event_broker.py`, `messaging.py`, `subscriber.py`), and JSON wire marshalling logs | 
-| **Nick Breeding** | Lamport logical clocks, deterministic causal event log verification (`ordered_logs.py`), automated 7-test `unittest` suite (`test_coordination.py`, `demo_coordination.py`), and CLI test clients | 
+| Team Member | Contributions |
+| :--- | :--- |
+| **Son Nguyen** | Matching Service HTTP gateway (`matching_service.py`), OC RideShare Web UI, Euclidean distance matching, dynamic driver registration, and idempotent request handling |
+| **Jayson Verana** | Primary-Backup replication with majority quorum, per-node SQLite ledger replicas (`data/D*-ledger.db`), and `C_SYNC` crash-recovery catch-up (`coordination.py`) |
+| **Melissa Marie Gandara** | Multi-step ACID ride-assignment transactions, SQLite savepoints, fault-injected `TX_ABORT` rollback (`--fail-step after_booking`), and audit history logging |
+| **Austin Menh** | Peer-to-peer (P2P) TCP ring overlay, dynamic peer join/discovery, and `PEER LOOKUP` routing (`peer_overlay.py`, `peer_client.py`) |
+| **Terry Lo** | Numeric Bully leader election, centralized mutual exclusion with 5-second leased grants, epoch fencing, and leader failover (`coordination.py`, `coordination_node.py`) |
+| **Vincent Trung** | Driver service HTTP `/assign` endpoint (`driver_service.py`), TCP pub-sub event broker (`event_broker.py`, `messaging.py`, `subscriber.py`), and JSON wire marshalling logs |
+| **Nick Breeding** | Lamport logical clocks, deterministic causal event log verification (`ordered_logs.py`), automated 7-test `unittest` suite (`test_coordination.py`, `demo_coordination.py`), and CLI test clients |
 
 ## 7. Architecture, Files & Port Allocations
 
-| File | Role | 
-| ----- | ----- | 
-| `matching_service.py` | HTTP gateway & **OC RideShare** Web UI (`http://localhost:9000/`); handles `/ride/request`, `/drivers`, `/driver/register` (dynamic driver spawning), `/driver/location`, Euclidean matching, and wire marshalling logs | 
-| `driver_service.py` | Driver HTTP server (`/assign`), P2P overlay node, and pub-sub group listener | 
-| `peer_overlay.py` | P2P TCP ring engine, driver discovery (`PEER LOOKUP`), and Lamport-stamped peer messaging | 
-| `coordination.py` | `LogicalClock`, per-node SQLite `Ledger` replicas, numeric Bully election, centralized mutex, Primary-Backup replication with majority quorum, multi-step ACID transactions (`TX_ABORT`), and `C_SYNC` recovery | 
-| `coordination_node.py` / `coordination_client.py` | Standalone coordination node runner and CLI client (`status`, `reserve`, `--fail-step`) | 
-| `ordered_logs.py` | Merges per-node `*-events.jsonl` logs in deterministic `(clock, node, session)` order and verifies causal `SEND < RECEIVE` inequalities | 
-| `demo_coordination.py` / `test_coordination.py` | Automated multi-process demo and 7-test `unittest` suite | 
-| `event_broker.py` / `messaging.py` / `subscriber.py` / `group_client.py` | Standalone TCP pub-sub event broker (`ride.assigned`) and group notification utilities | 
-| `peer_client.py` / `rider_client.py` / `demo_marshall.py` / `clean_logs.py` | CLI utilities for P2P scanning, rider requests, marshalling demo, and log cleanup | 
+| File | Role |
+| :--- | :--- |
+| `matching_service.py` | HTTP gateway & **OC RideShare** Web UI (`http://localhost:9000/`); handles `/ride/request`, `/drivers`, `/driver/register` (dynamic driver spawning), `/driver/location`, Euclidean matching, and wire marshalling logs |
+| `driver_service.py` | Driver HTTP server (`/assign`), P2P overlay node, and pub-sub group listener |
+| `peer_overlay.py` | P2P TCP ring engine, driver discovery (`PEER LOOKUP`), and Lamport-stamped peer messaging |
+| `coordination.py` | `LogicalClock`, per-node SQLite `Ledger` replicas, numeric Bully election, centralized mutex, Primary-Backup replication with majority quorum, multi-step ACID transactions (`TX_ABORT`), and `C_SYNC` recovery |
+| `coordination_node.py` / `coordination_client.py` | Standalone coordination node runner and CLI client (`status`, `reserve`, `--fail-step`) |
+| `ordered_logs.py` | Merges per-node `*-events.jsonl` logs in deterministic `(clock, node, session)` order and verifies causal `SEND < RECEIVE` inequalities |
+| `demo_coordination.py` / `test_coordination.py` | Automated multi-process demo and 7-test `unittest` suite |
+| `event_broker.py` / `messaging.py` / `subscriber.py` / `group_client.py` | Standalone TCP pub-sub event broker (`ride.assigned`) and group notification utilities |
+| `peer_client.py` / `rider_client.py` / `demo_marshall.py` / `clean_logs.py` | CLI utilities for P2P scanning, rider requests, marshalling demo, and log cleanup |
 
 * **Default Ports:**
-
   * Matching Service & Web UI (HTTP): `9000`
-
   * Driver Services (HTTP): `9101–9104` (and `9105` for UI-registered `D5`)
-
   * Event Broker (TCP): `9200`
-
   * Driver P2P Overlay & Coordination (TCP): `9301–9304` (and `9305` for UI-registered `D5`)
