@@ -205,7 +205,7 @@ Start from a clean reset (Section 4) with all 6 services running and `http://loc
      ```powershell
      py ordered_logs.py logs/coordination --check
      ```
-     *(Point out that every Lamport logical clock `SEND < RECEIVE` causal pair passes with zero errors.)*
+     *(Point out that the command prints the checked events and causal_message_pairs counts and exits cleanly with no causal-ordering errors.)*
 
 ### Step 8: Summary of What Each Group Member Implemented
 
