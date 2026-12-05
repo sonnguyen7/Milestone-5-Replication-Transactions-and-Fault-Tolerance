@@ -463,6 +463,7 @@ HTML_PAGE = """<!DOCTYPE html>
           <div class="trip-box">
             <div class="trip-status" id="trip_status">No active ride yet</div>
             <div class="trip-meta" id="trip_meta">Tap "Request Ride" to match with the closest available OC driver.</div>
+            <div id="retry_notice" style="display:none; margin-top:10px; padding:10px 12px; border-radius:8px; background:rgba(245,158,11,0.14); border:1px solid #f59e0b; color:#fbbf24; font-size:13px;"></div>
           </div>
         </section>
 
@@ -539,6 +540,7 @@ HTML_PAGE = """<!DOCTYPE html>
 
   <script>
     let currentRequestId = "trip_" + Date.now();
+    let retryCount = 0;
 
     function switchView(name) {
       document.getElementById("view_rider").classList.toggle("active", name === "rider");
@@ -562,6 +564,8 @@ HTML_PAGE = """<!DOCTYPE html>
     async function bookRide(isRetry) {
       if (!isRetry) {
         currentRequestId = "trip_" + Date.now();
+        retryCount = 0;
+        document.getElementById("retry_notice").style.display = "none";
       }
       const rider = document.getElementById("rider_name").value.trim() || "Rider";
       const dropoff = document.getElementById("dropoff").value;
@@ -584,6 +588,13 @@ HTML_PAGE = """<!DOCTYPE html>
             `Driver ${data.driver_id} is matched for ${rider}`;
           document.getElementById("trip_meta").textContent =
             `Heading to ${dropoff} • Trip ID: ${data.ride_id}`;
+          if (isRetry) {
+            retryCount += 1;
+            const notice = document.getElementById("retry_notice");
+            notice.style.display = "block";
+            notice.textContent =
+              `Duplicate request ignored (Retry #${retryCount}) — still matched with Driver ${data.driver_id} (Trip ID: ${data.ride_id}). No second driver booked.`;
+          }
         } else if (data.status === "no_drivers_available") {
           document.getElementById("trip_status").textContent = "No drivers available right now";
           document.getElementById("trip_meta").textContent = "All nearby OC drivers are currently on trips.";
