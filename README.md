@@ -191,7 +191,7 @@ Start from a clean reset (Section 4) with all 6 services running and `http://loc
      ```powershell
      py coordination_client.py 127.0.0.1:9301 reserve --resource D3 --rider carol --request-id carol-1
      ```
-     *(Point out `"status": "reserved"` and `"quorum_met": true`—the 3 surviving nodes still form a majority quorum.)*
+     *(Point out `"status": "reserved"` and `"quorum_met": true`—the 3 surviving nodes still form a majority quorum, advancing the cluster's sequence from `2` to `3`.)*
   4. **Restart `D4` (Crash Recovery via `C_SYNC`):** Click the **`d4`** terminal and restart `D4`:
      ```powershell
      py driver_service.py D4 9104 33.7739 -117.9414 drivers.local 9304 127.0.0.1:9301
@@ -200,7 +200,7 @@ Start from a clean reset (Section 4) with all 6 services running and `http://loc
      ```powershell
      py coordination_client.py 127.0.0.1:9304 status
      ```
-     *(Point out that `D4` automatically caught up via `C_SYNC`—its `last_seq` matches the cluster and both `alice-1` and `carol-1` are present in `D4-ledger.db`.)*
+     *(Point out that `D4` automatically caught up via `C_SYNC`—its `last_seq` moved from `2` up to `3` to match the cluster, and both `alice-1` and the new `carol-1` booking are present in `D4-ledger.db` alongside Alex's ride.)*  
   5. **Verify Causal Event Ordering:** Stop `d1`, `d2`, `d3`, and `d4` (`Ctrl + C` in each terminal), then run in **`client`**:
      ```powershell
      py ordered_logs.py logs/coordination --check
