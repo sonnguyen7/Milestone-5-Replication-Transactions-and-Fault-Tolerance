@@ -133,7 +133,7 @@ Start from a clean reset (Section 4) with all 6 services running and `http://loc
      - `IDEMPOTENCY: duplicate request ...; returning cached response`
   3. **`d1` terminal:** Show that `D1` received and acknowledged the HTTP `/assign` request from the matching service.
   4. **`event broker` terminal:** Show that the standalone TCP broker (port `9200`) received and dispatched the asynchronous `ride.assigned` event.
-- **What to Highlight:** One user click triggers synchronous HTTP request-reply with JSON marshalling, direct driver assignment over HTTP, and asynchronous pub-sub event broadcasting over TCP.
+- **What to Highlight:** Clicking Request Ride sends a synchronous HTTP JSON request to the matching service (with wire marshalling), which calls the chosen driver directly over HTTP /assign and publishes an asynchronous ride.assigned event over TCP to the event broker.  
 
 ### Step 4: P2P Lookup
 
