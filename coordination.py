@@ -96,7 +96,7 @@ class Ledger:
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
             row = db.execute("SELECT * FROM authority").fetchone()
-            if epoch >= row["epoch"]:
+            if epoch > row["epoch"]:
                 db.execute("UPDATE authority SET owner=?, epoch=?, token=NULL, holder=NULL, expires=0",
                            (owner, epoch))
 
@@ -210,6 +210,7 @@ class Ledger:
                 "authority": dict(db.execute("SELECT * FROM authority").fetchone()),
                 "bookings": [dict(r) for r in db.execute("SELECT * FROM bookings ORDER BY resource")],
                 "rides": [dict(r) for r in db.execute("SELECT * FROM rides ORDER BY ride_id")],
+                "history": [dict(r) for r in db.execute("SELECT * FROM history ORDER BY sequence")],
                 "history_count": db.execute("SELECT COUNT(*) FROM history").fetchone()[0],
             }
 
@@ -347,7 +348,7 @@ class Coordination:
         if op in ("C_ACQUIRE", "C_COMMIT", "C_RELEASE"):
             with self.lock:
                 if self.leader != self.node.driver_id or message.get("epoch") != self.epoch:
-                    return {"status": "not_leader", "leader": self.leader}
+                    return {"status": "not_leader", "leader": self.leader, "epoch": self.epoch}
                 result = self.ledger.operate(self.owner, self.epoch, op[2:], message)
             self.node.clock.event(op[2:], outcome=result["status"], holder=message.get("holder"))
             if op == "C_COMMIT" and result.get("status") == "reserved" and "entry" in result:
@@ -376,6 +377,15 @@ class Coordination:
             common = {"holder": holder, "epoch": epoch}
             try:
                 grant = self.node._call(address, dict(common, op="C_ACQUIRE"), timeout=1)
+                if grant["status"] == "not_leader":
+                    if grant.get("leader") and grant.get("epoch"):
+                        with self.lock:
+                            self.leader = grant["leader"]
+                            self.epoch = grant["epoch"]
+                    else:
+                        self.elect()
+                        self.stopped.wait(0.05)
+                        continue
                 if grant["status"] != "granted":
                     self.stopped.wait(0.05)
                     continue
