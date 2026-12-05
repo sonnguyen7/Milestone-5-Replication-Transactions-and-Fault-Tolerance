@@ -98,6 +98,7 @@ This video focuses strictly on the **OC RideShare** browser UI (`http://localhos
 * **2:25 – 3:00 | Idempotent Retry & Wrap-Up**
   * **Action:** Immediately click **Retry Same Trip** once (this resends Maya's exact same `request_id`).
   * **Verify:** Point out that it safely returns the existing match (`Driver D2`) without booking a second driver or changing any other driver's status.
+  * **Extra:** You can also show that it displays a "No drivers avaiable right now" message when all drivers are occupied.  
 
 ## 6. Final Technical Demo Video Guide (Step-by-Step Checklist)
 
