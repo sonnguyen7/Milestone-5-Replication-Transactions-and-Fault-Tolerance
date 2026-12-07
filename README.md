@@ -100,7 +100,7 @@ This video focuses strictly on the **OC RideShare** browser UI (`http://localhos
   * **Verify:** Point out that it safely returns the existing match (`Driver D2`) without booking a second driver or changing any other driver's status.
   * **Extra:** You can also show that it displays a "No drivers avaiable right now" message when all drivers are occupied.  
 
-## 6. Final Technical Demo Video Guide (Step-by-Step Checklist)
+## 6. Final Technical Demo Video Guide (Step-by-Step Checklist Through Different Test Cases)
 
 Start from a clean reset (Section 4) with all 6 services running and `http://localhost:9000/` open, then walk through all **8 required items** in order:
 
